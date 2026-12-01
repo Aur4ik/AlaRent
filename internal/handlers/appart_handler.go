@@ -190,7 +190,7 @@ func writeApartmentError(c *gin.Context, err error) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 	case errors.Is(err, service.ErrApartmentForbidden):
 		c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
-	case errors.Is(err, service.ErrApartmentDuplicate):
+	case errors.Is(err, service.ErrApartmentDuplicate), errors.Is(err, service.ErrApartmentBooked):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

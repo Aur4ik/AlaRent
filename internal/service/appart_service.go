@@ -14,6 +14,7 @@ var (
 	ErrApartmentNotFound  = errors.New("apartment not found")
 	ErrApartmentForbidden = errors.New("you can manage only your own apartment")
 	ErrApartmentDuplicate = errors.New("you already have the same apartment listing")
+	ErrApartmentBooked    = repository.ErrApartmentBooked
 )
 
 func CreateAppartament(apart *models.Apartment) error {

@@ -1,15 +1,19 @@
 package main
 
 import (
+	"context"
 	"log"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 
 	"github.com/Aur4ik/AlaRent/internal/config"
 	"github.com/Aur4ik/AlaRent/internal/routes"
+	"github.com/Aur4ik/AlaRent/internal/service"
 )
 
 func main() {
@@ -18,6 +22,15 @@ func main() {
 	}
 
 	config.ConnectDB()
+	releaseAfter := 48 * time.Hour
+	if value := os.Getenv("BOOKING_AUTO_RELEASE_MINUTES"); value != "" {
+		minutes, err := strconv.ParseInt(value, 10, 32)
+		if err != nil || minutes <= 0 {
+			log.Fatal("BOOKING_AUTO_RELEASE_MINUTES must be a positive integer")
+		}
+		releaseAfter = time.Duration(minutes) * time.Minute
+	}
+	go service.RunBookingMaintenance(context.Background(), releaseAfter)
 
 	r := gin.Default()
 	r.Use(corsMiddleware())

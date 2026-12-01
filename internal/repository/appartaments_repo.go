@@ -1,13 +1,17 @@
 package repository
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/Aur4ik/AlaRent/internal/config"
 	"github.com/Aur4ik/AlaRent/internal/dto"
 	"github.com/Aur4ik/AlaRent/internal/models"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
+
+var ErrApartmentBooked = errors.New("Нельзя удалить квартиру, пока по ней есть незавершённые бронирования")
 
 func CreateAppartaments(appart *models.Apartment) error {
 	return config.DB.Create(appart).Error
@@ -95,6 +99,20 @@ func UpdateApartment(apartment *models.Apartment) error {
 
 func DeleteApartment(apartment *models.Apartment) error {
 	return config.DB.Transaction(func(tx *gorm.DB) error {
+		var current models.Apartment
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&current, apartment.ID).Error; err != nil {
+			return err
+		}
+		var bookings int64
+		if err := tx.Model(&models.Booking{}).
+			Where("listing_id = ? AND status NOT IN ?", apartment.ID, []string{models.BookingCompleted, models.BookingCancelled}).
+			Count(&bookings).Error; err != nil {
+			return err
+		}
+		if bookings > 0 {
+			return ErrApartmentBooked
+		}
+
 		if err := tx.Where("apartment_id = ?", apartment.ID).Delete(&models.Favorite{}).Error; err != nil {
 			return err
 		}

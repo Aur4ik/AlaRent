@@ -3,8 +3,9 @@ package models
 import "gorm.io/gorm"
 
 const (
-	RoleTenant   = "tenant"
-	RoleLandlord = "landlord"
+	RoleTenant    = "tenant"
+	RoleLandlord  = "landlord"
+	RoleModerator = "moderator"
 )
 
 type User struct {

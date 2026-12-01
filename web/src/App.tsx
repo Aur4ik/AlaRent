@@ -1,7 +1,8 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { BookingForm, BookingsPage } from "./Bookings";
 
-type Role = "tenant" | "landlord";
-type View = "catalog" | "favorites" | "create" | "chats" | "profile";
+type Role = "tenant" | "landlord" | "moderator";
+type View = "catalog" | "favorites" | "create" | "chats" | "profile" | "bookings";
 
 type User = {
   id: number;
@@ -135,6 +136,7 @@ function App() {
   const [favorites, setFavorites] = useState<Apartment[]>([]);
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [selected, setSelected] = useState<Apartment | null>(null);
+  const [bookingId, setBookingId] = useState<number | null>(null);
   const [user, setUser] = useState<User | null>(() => readStoredUser());
   const [token, setToken] = useState(() => localStorage.getItem("alarent_access") || "");
   const [notice, setNotice] = useState("Готово к поиску жилья в Астане");
@@ -173,7 +175,7 @@ function App() {
     });
   }, [apartments, filters]);
 
-  async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const request = useCallback(async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const headers = new Headers(options.headers);
     if (!(options.body instanceof FormData)) {
       headers.set("Content-Type", "application/json");
@@ -187,16 +189,19 @@ function App() {
       throw new Error("Не удалось подключиться к backend. Проверь VITE_API_URL и CORS.");
     }
 
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
+    if (response.status === 204) return undefined as T;
+    const data = await response.json().catch(() => undefined);
+    if (!response.ok || data === undefined) {
       const fallback =
         API_BASE === "/api"
           ? "Frontend собран без VITE_API_URL. Укажи backend URL в Vercel и сделай redeploy."
-          : `Backend вернул ошибку ${response.status}`;
+          : response.ok
+            ? "Backend не вернул данные. Проверь адрес VITE_API_URL."
+            : `Backend вернул ошибку ${response.status}`;
       throw new Error(String(read(data, "error", "message") || fallback));
     }
     return data as T;
-  }
+  }, [token]);
 
   async function loadApartments() {
     setLoading(true);
@@ -437,10 +442,35 @@ function App() {
     setFavorites([]);
     setConversations([]);
     setMessages([]);
+    setBookingId(null);
     setNotice("Ты вышел из аккаунта");
   }
 
   const listing = filteredFallback;
+
+  if (view === "bookings") {
+    return (
+      <main>
+        <Header user={user} view={view} setView={setView} logout={logoutLocal} />
+        {user && token ? (
+          <BookingsPage
+            key={user.id}
+            userId={user.id}
+            moderator={user.role === "moderator"}
+            initialBookingId={bookingId}
+            request={request}
+            apiBase={API_BASE}
+            token={token}
+          />
+        ) : (
+          <div className="shell">
+            <AuthRequired text="Войди в аккаунт, чтобы открыть бронирования." />
+            <button className="linkButton" onClick={() => setView("profile")}>Войти</button>
+          </div>
+        )}
+      </main>
+    );
+  }
 
   if (view === "profile") {
     return (
@@ -540,6 +570,7 @@ function App() {
 
       {selected && (
         <ApartmentDetails
+          key={selected.id}
           apartment={selected}
           isFavorite={favorites.some((item) => item.id === selected.id)}
           close={() => setSelected(null)}
@@ -547,6 +578,18 @@ function App() {
           openConversation={openConversation}
           deleteApartment={deleteApartment}
           user={user}
+          bookingForm={!fallbackApartments.includes(selected) && user?.role === "tenant" && user.id !== selected.ownerId ? (
+            <BookingForm
+              listingId={selected.id}
+              price={selected.price}
+              request={request}
+              onBooked={(id) => {
+                setSelected(null);
+                setBookingId(id);
+                setView("bookings");
+              }}
+            />
+          ) : null}
         />
       )}
     </main>
@@ -564,6 +607,7 @@ function Header({ user, view, setView, logout }: {
     { label: "Избранное", view: "favorites" },
     { label: "Подать", view: "create" },
     { label: "Чаты", view: "chats" },
+    { label: user?.role === "moderator" ? "Споры" : "Бронирования", view: "bookings" },
     { label: "Профиль", view: "profile" },
   ];
 
@@ -728,7 +772,7 @@ function ApartmentGrid(props: {
   );
 }
 
-function ApartmentDetails({ apartment, isFavorite, close, toggleFavorite, openConversation, deleteApartment, user }: {
+function ApartmentDetails({ apartment, isFavorite, close, toggleFavorite, openConversation, deleteApartment, user, bookingForm }: {
   apartment: Apartment;
   isFavorite: boolean;
   close: () => void;
@@ -736,6 +780,7 @@ function ApartmentDetails({ apartment, isFavorite, close, toggleFavorite, openCo
   openConversation: (apartment: Apartment) => void;
   deleteApartment: (apartment: Apartment) => void;
   user: User | null;
+  bookingForm: React.ReactNode;
 }) {
   const canManage = user?.role === "landlord" && user.id === apartment.ownerId;
 
@@ -767,6 +812,7 @@ function ApartmentDetails({ apartment, isFavorite, close, toggleFavorite, openCo
               </button>
             )}
           </div>
+          {bookingForm}
         </div>
       </section>
     </div>
@@ -926,7 +972,7 @@ function Profile({ user, authMode, setAuthMode, handleAuth, updateProfile, notic
       <div className="profileHero">
         <div className="avatar">{user.name.slice(0, 1).toUpperCase()}</div>
         <div>
-          <p className="eyebrow">{user.role === "landlord" ? "Арендодатель" : "Арендатор"}</p>
+          <p className="eyebrow">{user.role === "moderator" ? "Модератор" : user.role === "landlord" ? "Арендодатель" : "Арендатор"}</p>
           <h1>{user.name}</h1>
           <p>{user.email}</p>
         </div>

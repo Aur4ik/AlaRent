@@ -33,6 +33,12 @@ func ConnectDB() {
 		&models.Favorite{},
 		&models.Conversation{},
 		&models.Message{},
+		&models.Booking{},
+		&models.BookingEvent{},
+		&models.Inspection{},
+		&models.InspectionPhoto{},
+		&models.DepositDispute{},
+		&models.BookingReview{},
 	); err != nil {
 		log.Fatalf("Auto migration failed: %v", err)
 	}

@@ -556,6 +556,181 @@ label {
   box-shadow: 0 12px 26px rgba(180, 35, 24, 0.18);
 }
 
+.bookingPageHeader,
+.bookingFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.bookingPageHeader {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.bookingPageHeader h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.bookingLayout {
+  display: grid;
+  grid-template-columns: minmax(190px, 280px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.bookingList,
+.bookingDetail,
+.bookingForm {
+  display: grid;
+  gap: 12px;
+}
+
+.bookingDetail {
+  overflow-wrap: anywhere;
+}
+
+.bookingListItem {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid rgba(23, 21, 18, 0.1);
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.bookingListItem[aria-pressed="true"] {
+  border-color: #176b53;
+  background: #edf6f2;
+}
+
+.bookingListItem span,
+.bookingMuted,
+.bookingTimeline time {
+  color: #5c574f;
+  font-size: 14px;
+}
+
+.bookingStatus {
+  color: #176b53;
+  font-weight: 700;
+}
+
+.bookingSection {
+  padding-top: 14px;
+  border-top: 1px solid rgba(23, 21, 18, 0.12);
+}
+
+.bookingSection summary {
+  margin-bottom: 12px;
+  color: #176b53;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.bookingSection h3,
+.bookingForm p,
+.bookingRoom p,
+.bookingReview p,
+.bookingTimeline p {
+  margin: 0;
+}
+
+.bookingSection > h3,
+.bookingRoom > h3 {
+  margin-bottom: 8px;
+}
+
+.bookingForm label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.bookingForm input:not([type="checkbox"]),
+.bookingForm textarea,
+.bookingForm select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid rgba(23, 21, 18, 0.16);
+  border-radius: 8px;
+  background: white;
+}
+
+.bookingForm textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.bookingForm fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid rgba(23, 21, 18, 0.16);
+  border-radius: 8px;
+}
+
+.bookingForm .bookingCheck {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+
+.bookingCompareHead {
+  margin: 8px 0;
+}
+
+.bookingRoom,
+.bookingReview {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(23, 21, 18, 0.08);
+}
+
+.bookingRoom.missing {
+  padding-inline: 8px;
+  background: #fbf2dc;
+}
+
+.bookingRoom img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #efefed;
+}
+
+.bookingTimeline {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
+.bookingTimeline time {
+  display: block;
+}
+
+.bookingPage button:disabled,
+.bookingSection button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .bookingLayout,
+  .bookingForm .bookingFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .panel,
 .authPanel {
   padding: 24px;

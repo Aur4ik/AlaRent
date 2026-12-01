@@ -33,6 +33,17 @@ func SetupRoutes(r *gin.Engine) {
 		protected.GET("/conversations/:id/messages", handler.GetMessages)
 		protected.POST("/conversations/:id/messages", handler.SendMessage)
 		protected.GET("/ws/conversations/:id", handler.ConversationWebSocket)
+		protected.GET("/bookings", handler.ListBookings)
+		protected.POST("/bookings", handler.CreateBooking)
+		protected.GET("/bookings/:id", handler.GetBooking)
+		protected.GET("/bookings/:id/events", handler.GetBookingEvents)
+		protected.POST("/bookings/:id/actions/:action", handler.ApplyBookingAction)
+		protected.POST("/bookings/:id/inspections", handler.CreateInspection)
+		protected.GET("/bookings/:id/compare", handler.CompareInspections)
+		protected.GET("/bookings/:id/photos/:photo", handler.GetInspectionPhoto)
+		protected.POST("/bookings/:id/disputes", handler.OpenDepositDispute)
+		protected.POST("/disputes/:id/resolve", handler.ResolveDepositDispute)
+		protected.POST("/bookings/:id/reviews", handler.CreateBookingReview)
 	}
 
 	registerApartmentRoutes(r.Group("/apartaments"))
